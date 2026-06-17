@@ -34,10 +34,14 @@ public class GeminiService {
     public String analyzeResume(String resumeText, String targetRole) {
         String prompt = "You are an expert ATS (Applicant Tracking System) and technical recruiter. " +
                 "Analyze the following resume against the target role of '" + targetRole + "'. " +
-                "Provide ONLY a RAW JSON response (no markdown blocks, no formatting, just pure JSON) containing exactly these three fields: " +
+                "Provide ONLY a RAW JSON response (no markdown blocks, no formatting, just pure JSON) containing exactly these fields: " +
                 "1. 'atsScore' (integer between 0-100) " +
-                "2. 'missingSkills' (array of strings) " +
-                "3. 'improvementSuggestions' (array of strings). " +
+                "2. 'grade' (string, e.g., 'A', 'B+', 'C') " +
+                "3. 'sectionScores' (object with integer keys 'experience', 'skills', 'education', 'formatting', each 0-100) " +
+                "4. 'missingSkills' (array of strings) " +
+                "5. 'strongSkills' (array of strings) " +
+                "6. 'atsRisks' (array of strings describing formatting or parsing issues) " +
+                "7. 'rewriteSuggestions' (array of strings giving ready-to-use rewrite recommendations). " +
                 "Resume Text: \n" + resumeText;
 
         String geminiResponse = callGemini(prompt);

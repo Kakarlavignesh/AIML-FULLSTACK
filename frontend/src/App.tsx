@@ -1,13 +1,13 @@
 import React, { useState, useRef } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { 
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer 
-} from 'recharts';
-import { FileUp, Award, Target, Briefcase, Zap, MessageSquare, Send, Loader2, LogOut } from 'lucide-react';
+  FileUp, Award, Target, Briefcase, Zap, MessageSquare, Send, Loader2, LogOut,
+  AlertTriangle, CheckCircle, FileText, ChevronRight, BarChart2
+} from 'lucide-react';
 
 export default function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [activeTab, setActiveTab] = useState('dashboard');
+  const [activeTab, setActiveTab] = useState('home');
   
   // Login State
   const [username, setUsername] = useState('');
@@ -15,7 +15,7 @@ export default function App() {
 
   // Upload State
   const [file, setFile] = useState<File | null>(null);
-  const [targetRole, setTargetRole] = useState('Full Stack Developer');
+  const [targetRole, setTargetRole] = useState('');
   const [isUploading, setIsUploading] = useState(false);
   const [analysisResult, setAnalysisResult] = useState<any>(null);
 
@@ -39,6 +39,13 @@ export default function App() {
     setAnalysisResult(null);
   };
 
+  const handleFileDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      setFile(e.dataTransfer.files[0]);
+    }
+  };
+
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
       setFile(e.target.files[0]);
@@ -51,7 +58,7 @@ export default function App() {
 
     const formData = new FormData();
     formData.append('file', file);
-    formData.append('targetRole', targetRole);
+    formData.append('targetRole', targetRole || 'General Professional');
 
     try {
       const response = await fetch('http://localhost:8080/api/resume/analyze', {
@@ -59,11 +66,9 @@ export default function App() {
         body: formData,
       });
       const data = await response.json();
-      
-      // Parse the AI JSON string if it comes back as a string
       const parsedData = typeof data === 'string' ? JSON.parse(data) : data;
       setAnalysisResult(parsedData);
-      setActiveTab('dashboard');
+      setActiveTab('report');
     } catch (error) {
       console.error('Error analyzing resume:', error);
       alert('Failed to analyze resume. Make sure the backend is running!');
@@ -86,7 +91,7 @@ export default function App() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          targetRole: targetRole,
+          targetRole: targetRole || 'General Professional',
           chatHistory: historyString,
           userMessage: chatInput
         }),
@@ -103,29 +108,29 @@ export default function App() {
   // ---------------- LOGIN SCREEN ----------------
   if (!isAuthenticated) {
     return (
-      <div className="flex h-screen bg-slate-50 items-center justify-center font-sans">
+      <div className="flex h-screen bg-[#f8fafc] items-center justify-center font-sans">
         <motion.div 
-          initial={{ opacity: 0, scale: 0.9 }}
+          initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="bg-white p-10 rounded-2xl shadow-xl w-full max-w-md border border-slate-100"
+          className="bg-white p-10 rounded-2xl shadow-xl w-full max-w-md border border-slate-200"
         >
           <div className="flex justify-center mb-6">
-            <div className="w-16 h-16 bg-primary-100 text-primary-600 flex items-center justify-center rounded-full">
-              <Zap size={32} />
+            <div className="w-16 h-16 bg-blue-100 text-blue-600 flex items-center justify-center rounded-full">
+              <FileText size={32} />
             </div>
           </div>
-          <h2 className="text-2xl font-bold text-center text-slate-800 mb-2">Welcome to HireMind AI</h2>
-          <p className="text-center text-slate-500 mb-8">Sign in to access your intelligence dashboard.</p>
+          <h2 className="text-2xl font-bold text-center text-slate-800 mb-2">MyCVCreator Pro</h2>
+          <p className="text-center text-slate-500 mb-8">Log in to check your ATS resume score.</p>
           
-          <form onSubmit={handleLogin} className="space-y-4">
+          <form onSubmit={handleLogin} className="space-y-5">
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Username</label>
+              <label className="block text-sm font-medium text-slate-700 mb-1">Email / Username</label>
               <input 
                 type="text" 
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary-500 outline-none"
-                placeholder="Enter your username"
+                className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-shadow"
+                placeholder="Enter your email"
                 required
               />
             </div>
@@ -135,12 +140,12 @@ export default function App() {
                 type="password" 
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary-500 outline-none"
+                className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition-shadow"
                 placeholder="••••••••"
                 required
               />
             </div>
-            <button type="submit" className="w-full bg-primary-600 text-white font-semibold py-3 rounded-lg hover:bg-primary-700 transition-colors mt-6 shadow-md shadow-blue-500/20">
+            <button type="submit" className="w-full bg-blue-600 text-white font-semibold py-3.5 rounded-lg hover:bg-blue-700 transition-colors mt-4 shadow-lg shadow-blue-600/20">
               Sign In
             </button>
           </form>
@@ -151,173 +156,283 @@ export default function App() {
 
   // ---------------- MAIN DASHBOARD ----------------
   return (
-    <div className="flex h-screen bg-slate-50 text-slate-900 font-sans">
-      <aside className="w-64 bg-white border-r border-slate-200 flex flex-col">
-        <div className="p-6 border-b border-slate-200">
-          <h1 className="text-2xl font-bold text-primary-600 flex items-center gap-2">
-            <Zap className="text-primary-500" /> HireMind AI
-          </h1>
-        </div>
-        <nav className="flex-1 p-4 space-y-2">
-          <button onClick={() => setActiveTab('dashboard')} className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${activeTab === 'dashboard' ? 'bg-primary-50 text-primary-700 font-medium' : 'text-slate-600 hover:bg-slate-100'}`}>
-            <Target size={20} /> Dashboard
-          </button>
-          <button onClick={() => setActiveTab('upload')} className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${activeTab === 'upload' ? 'bg-primary-50 text-primary-700 font-medium' : 'text-slate-600 hover:bg-slate-100'}`}>
-            <FileUp size={20} /> Resume Upload
-          </button>
-          <button onClick={() => setActiveTab('interviews')} className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${activeTab === 'interviews' ? 'bg-primary-50 text-primary-700 font-medium' : 'text-slate-600 hover:bg-slate-100'}`}>
-            <Briefcase size={20} /> Mock Interviews
-          </button>
-        </nav>
-        <div className="p-4 border-t border-slate-200">
-          <button onClick={handleLogout} className="w-full flex items-center gap-3 px-4 py-3 text-red-600 hover:bg-red-50 rounded-lg transition-colors">
-            <LogOut size={20} /> Logout
-          </button>
-        </div>
-      </aside>
-
-      <main className="flex-1 p-8 overflow-y-auto">
-        <header className="mb-8 flex justify-between items-center">
-          <div>
-            <h2 className="text-3xl font-bold text-slate-800">Welcome back, {username}!</h2>
-            <p className="text-slate-500 mt-1">Here is your professional intelligence dashboard.</p>
+    <div className="flex min-h-screen bg-[#f8fafc] text-slate-900 font-sans flex-col">
+      {/* Top Navbar */}
+      <header className="bg-white border-b border-slate-200 sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <div className="bg-blue-600 text-white p-2 rounded-lg">
+              <FileText size={20} />
+            </div>
+            <span className="font-bold text-xl text-slate-800">MyCVCreator</span>
           </div>
-          <div className="w-10 h-10 bg-primary-100 text-primary-700 rounded-full flex items-center justify-center font-bold">
-            {username.charAt(0).toUpperCase()}
+          <nav className="hidden md:flex gap-8">
+            <button onClick={() => setActiveTab('home')} className={`font-medium transition-colors ${activeTab === 'home' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-slate-600 hover:text-slate-900'} h-16`}>ATS Checker</button>
+            <button onClick={() => { setActiveTab('report'); if(!analysisResult) alert('Please upload a resume first.'); }} className={`font-medium transition-colors ${activeTab === 'report' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-slate-600 hover:text-slate-900'} h-16`}>Scan Results</button>
+            <button onClick={() => setActiveTab('interviews')} className={`font-medium transition-colors ${activeTab === 'interviews' ? 'text-blue-600 border-b-2 border-blue-600' : 'text-slate-600 hover:text-slate-900'} h-16`}>Interview Prep</button>
+          </nav>
+          <div className="flex items-center gap-4">
+            <div className="w-9 h-9 bg-slate-100 text-slate-600 rounded-full flex items-center justify-center font-bold text-sm">
+              {username.charAt(0).toUpperCase()}
+            </div>
+            <button onClick={handleLogout} className="text-slate-500 hover:text-red-500 transition-colors">
+              <LogOut size={20} />
+            </button>
           </div>
-        </header>
+        </div>
+      </header>
 
-        {activeTab === 'dashboard' && (
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="dashboard-card col-span-1 flex flex-col items-center justify-center py-10 relative overflow-hidden">
-              <div className="absolute top-0 right-0 p-4 opacity-10"><Award size={100} /></div>
-              <h3 className="text-lg font-semibold text-slate-600 mb-2">Overall ATS Score</h3>
-              <div className="text-6xl font-extrabold text-primary-600 mb-2">
-                {analysisResult ? analysisResult.atsScore : 'N/A'}
-                <span className="text-3xl text-slate-400">/100</span>
-              </div>
-              {analysisResult && (
-                <p className="text-sm text-green-600 font-medium bg-green-50 px-3 py-1 rounded-full mt-2">Analyzed recently</p>
-              )}
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        
+        {/* Landing / Upload Section */}
+        {activeTab === 'home' && (
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex flex-col items-center">
+            <div className="text-center max-w-3xl mb-10">
+              <h1 className="text-4xl md:text-5xl font-extrabold text-slate-900 mb-4 tracking-tight">Free Resume ATS Score Checker</h1>
+              <p className="text-lg text-slate-600 leading-relaxed">
+                Upload your resume with drag and drop, compare it against a job description, and get a polished ATS-style analysis with scores, risks, keywords, and actionable rewrites.
+              </p>
             </div>
 
-            <div className="dashboard-card col-span-2">
-              <h3 className="text-lg font-semibold text-slate-800 mb-4">Skill Match Analysis vs Target Role</h3>
-              <div className="h-64 w-full flex items-center justify-center bg-slate-50 rounded-lg border border-slate-100">
-                {analysisResult && analysisResult.missingSkills ? (
-                  <div className="w-full h-full p-4">
-                    <p className="font-semibold text-slate-700 mb-2">Missing Skills to Learn:</p>
-                    <div className="flex flex-wrap gap-2">
-                      {analysisResult.missingSkills.map((skill: string, i: number) => (
-                        <span key={i} className="px-3 py-1 bg-red-100 text-red-700 rounded-full text-sm font-medium">{skill}</span>
-                      ))}
-                    </div>
+            <div className="w-full max-w-2xl bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+              <div 
+                className="p-10 border-b border-slate-100 flex flex-col items-center justify-center text-center relative hover:bg-slate-50 transition-colors cursor-pointer"
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={handleFileDrop}
+                onClick={() => !isUploading && fileInputRef.current?.click()}
+              >
+                <div className="w-20 h-20 bg-blue-50 text-blue-500 rounded-full flex items-center justify-center mb-6">
+                  {isUploading ? <Loader2 size={40} className="animate-spin" /> : <FileUp size={40} />}
+                </div>
+                
+                {file ? (
+                  <div className="space-y-2">
+                    <h3 className="text-xl font-bold text-slate-800">{file.name}</h3>
+                    <p className="text-sm text-green-600 font-medium flex items-center justify-center gap-1"><CheckCircle size={16}/> Ready to analyze</p>
                   </div>
                 ) : (
-                  <p className="text-slate-400">Upload a resume to see skill analysis.</p>
+                  <>
+                    <h3 className="text-xl font-bold text-slate-800 mb-2">Upload your resume</h3>
+                    <p className="text-slate-500 mb-4">Drag and drop your PDF or DOCX file here, or click to browse.</p>
+                    <button className="bg-blue-600 text-white px-6 py-2.5 rounded-lg font-medium hover:bg-blue-700 transition-colors shadow-sm">
+                      Select File
+                    </button>
+                  </>
                 )}
+                
+                <input 
+                  type="file" 
+                  ref={fileInputRef} 
+                  onChange={handleFileChange} 
+                  className="hidden" 
+                  accept=".pdf,.doc,.docx"
+                />
               </div>
-            </div>
 
-            <div className="dashboard-card col-span-1 lg:col-span-3">
-              <h3 className="text-lg font-semibold text-slate-800 mb-4">AI Recommendations</h3>
-              <div className="space-y-4">
-                {analysisResult && analysisResult.improvementSuggestions ? (
-                  analysisResult.improvementSuggestions.map((suggestion: string, i: number) => (
-                    <div key={i} className="p-4 border border-blue-200 bg-blue-50 rounded-lg">
-                      <h4 className="font-semibold text-blue-800 flex items-center gap-2">
-                        <Target size={18} /> Suggestion {i + 1}
-                      </h4>
-                      <p className="text-blue-700 mt-1 text-sm">{suggestion}</p>
-                    </div>
-                  ))
-                ) : (
-                  <div className="p-4 border border-slate-200 bg-slate-50 rounded-lg text-slate-500 text-center">
-                    No recommendations yet. Please upload a resume first.
-                  </div>
-                )}
-              </div>
-            </div>
-          </motion.div>
-        )}
-
-        {activeTab === 'upload' && (
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="dashboard-card flex flex-col items-center justify-center py-20 border-dashed border-2 border-slate-300 bg-slate-50/50">
-            <div className="w-20 h-20 bg-primary-50 rounded-full flex items-center justify-center mb-6 text-primary-500">
-              <FileUp size={40} />
-            </div>
-            <h2 className="text-2xl font-bold text-slate-700 mb-2">Upload your latest Resume</h2>
-            <p className="text-slate-500 mb-6 max-w-md text-center">Drag and drop your PDF or DOCX resume here, or click to browse. We will automatically parse and analyze it against your target roles.</p>
-            
-            <div className="flex flex-col items-center gap-4 w-full max-w-sm">
-              <input 
-                type="text" 
-                value={targetRole}
-                onChange={(e) => setTargetRole(e.target.value)}
-                className="w-full px-4 py-2 border border-slate-300 rounded-lg text-center"
-                placeholder="Target Role (e.g. Frontend Developer)"
-              />
-              <input 
-                type="file" 
-                ref={fileInputRef} 
-                onChange={handleFileChange} 
-                className="hidden" 
-                accept=".pdf,.doc,.docx"
-              />
-              {!file ? (
-                <button onClick={() => fileInputRef.current?.click()} className="bg-primary-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-primary-700 transition-colors shadow-lg shadow-blue-500/30 w-full">
-                  Select File (.pdf, .docx)
-                </button>
-              ) : (
-                <div className="flex flex-col w-full gap-2">
-                  <div className="bg-white px-4 py-3 rounded border border-slate-200 flex justify-between items-center">
-                    <span className="text-sm font-medium text-slate-700 truncate">{file.name}</span>
-                    <button onClick={() => setFile(null)} className="text-slate-400 hover:text-red-500">✕</button>
-                  </div>
-                  <button onClick={handleUpload} disabled={isUploading} className="bg-green-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-green-700 transition-colors shadow-lg shadow-green-500/30 w-full flex justify-center items-center gap-2">
-                    {isUploading ? <><Loader2 className="animate-spin" size={20} /> Analyzing...</> : 'Analyze Resume'}
+              <div className="p-6 bg-slate-50">
+                <label className="block text-sm font-semibold text-slate-700 mb-2">Target Job Title (Optional)</label>
+                <div className="flex gap-4">
+                  <input 
+                    type="text" 
+                    value={targetRole}
+                    onChange={(e) => setTargetRole(e.target.value)}
+                    className="flex-1 px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
+                    placeholder="e.g. Senior Frontend Developer"
+                    disabled={isUploading}
+                  />
+                  <button 
+                    onClick={handleUpload} 
+                    disabled={!file || isUploading} 
+                    className={`px-8 py-3 rounded-lg font-semibold shadow-md transition-all flex items-center gap-2 ${file && !isUploading ? 'bg-green-600 hover:bg-green-700 text-white' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}`}
+                  >
+                    {isUploading ? 'Scanning...' : 'Scan Resume'}
                   </button>
                 </div>
-              )}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-16 max-w-5xl">
+              <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                <div className="w-12 h-12 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center mb-4"><Award size={24}/></div>
+                <h4 className="font-bold text-slate-800 mb-2">Overall ATS Score</h4>
+                <p className="text-sm text-slate-600">Get an instant grade indicating how well applicant tracking systems can read your resume.</p>
+              </div>
+              <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                <div className="w-12 h-12 bg-red-100 text-red-600 rounded-lg flex items-center justify-center mb-4"><AlertTriangle size={24}/></div>
+                <h4 className="font-bold text-slate-800 mb-2">Identify ATS Risks</h4>
+                <p className="text-sm text-slate-600">Find formatting issues and missing contact details that might get you auto-rejected.</p>
+              </div>
+              <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                <div className="w-12 h-12 bg-green-100 text-green-600 rounded-lg flex items-center justify-center mb-4"><Zap size={24}/></div>
+                <h4 className="font-bold text-slate-800 mb-2">Rewrite Suggestions</h4>
+                <p className="text-sm text-slate-600">Receive smart keyword recommendations and ready-to-use rewrites tailored to your industry.</p>
+              </div>
             </div>
           </motion.div>
         )}
 
+        {/* Scan Results Section */}
+        {activeTab === 'report' && analysisResult && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
+            <div className="flex items-center justify-between mb-8">
+              <h2 className="text-3xl font-bold text-slate-800">ATS Scan Results</h2>
+              <button onClick={() => setActiveTab('home')} className="text-blue-600 font-medium hover:underline">Start New Upload</button>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              {/* Score Card */}
+              <div className="bg-white p-8 rounded-2xl shadow-sm border border-slate-200 flex flex-col items-center justify-center text-center col-span-1">
+                <h3 className="text-lg font-semibold text-slate-600 mb-6">Overall ATS Grade</h3>
+                <div className="relative w-48 h-48 flex items-center justify-center mb-6">
+                  <svg className="w-full h-full transform -rotate-90">
+                    <circle cx="96" cy="96" r="88" stroke="currentColor" strokeWidth="12" fill="transparent" className="text-slate-100" />
+                    <circle cx="96" cy="96" r="88" stroke="currentColor" strokeWidth="12" fill="transparent" strokeDasharray="552.9" strokeDashoffset={552.9 - (552.9 * (analysisResult.atsScore || 0)) / 100} className={`${(analysisResult.atsScore || 0) > 75 ? 'text-green-500' : (analysisResult.atsScore || 0) > 50 ? 'text-yellow-500' : 'text-red-500'} transition-all duration-1000 ease-out`} />
+                  </svg>
+                  <div className="absolute flex flex-col items-center">
+                    <span className="text-5xl font-extrabold text-slate-800">{analysisResult.grade || 'N/A'}</span>
+                    <span className="text-slate-500 font-medium mt-1">{analysisResult.atsScore || 0}/100</span>
+                  </div>
+                </div>
+                <p className="text-sm text-slate-500">Based on parsability, keyword relevance, and formatting.</p>
+              </div>
+
+              {/* Section Breakdown */}
+              <div className="bg-white p-8 rounded-2xl shadow-sm border border-slate-200 col-span-1 lg:col-span-2">
+                <h3 className="text-xl font-bold text-slate-800 mb-6 flex items-center gap-2"><BarChart2 className="text-blue-600"/> Section Breakdown</h3>
+                <div className="space-y-6">
+                  {analysisResult.sectionScores && Object.entries(analysisResult.sectionScores).map(([key, value]: any) => (
+                    <div key={key}>
+                      <div className="flex justify-between mb-2">
+                        <span className="font-medium text-slate-700 capitalize">{key}</span>
+                        <span className="font-bold text-slate-900">{value}/100</span>
+                      </div>
+                      <div className="w-full bg-slate-100 rounded-full h-2.5">
+                        <div className={`h-2.5 rounded-full ${value > 80 ? 'bg-green-500' : value > 50 ? 'bg-yellow-500' : 'bg-red-500'}`} style={{ width: `${value}%` }}></div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Detailed Analysis Grids */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+              
+              {/* Risks */}
+              <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div className="bg-red-50 border-b border-red-100 p-4 flex items-center gap-3">
+                  <AlertTriangle className="text-red-600" />
+                  <h3 className="font-bold text-red-900">ATS Risks & Issues</h3>
+                </div>
+                <div className="p-6">
+                  {analysisResult.atsRisks && analysisResult.atsRisks.length > 0 ? (
+                    <ul className="space-y-3">
+                      {analysisResult.atsRisks.map((risk: string, i: number) => (
+                        <li key={i} className="flex gap-3 text-slate-700 items-start">
+                          <span className="text-red-500 mt-0.5">•</span> <span>{risk}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-green-600 font-medium flex items-center gap-2"><CheckCircle size={18}/> No major ATS risks found!</p>
+                  )}
+                </div>
+              </div>
+
+              {/* Keywords */}
+              <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div className="bg-blue-50 border-b border-blue-100 p-4 flex items-center gap-3">
+                  <Target className="text-blue-600" />
+                  <h3 className="font-bold text-blue-900">Keyword Analysis</h3>
+                </div>
+                <div className="p-6 space-y-6">
+                  <div>
+                    <h4 className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-3">Missing Skills to Add</h4>
+                    <div className="flex flex-wrap gap-2">
+                      {analysisResult.missingSkills && analysisResult.missingSkills.length > 0 ? analysisResult.missingSkills.map((skill: string, i: number) => (
+                        <span key={i} className="px-3 py-1 bg-slate-100 text-slate-700 rounded-lg text-sm border border-slate-200">{skill}</span>
+                      )) : <span className="text-slate-500 text-sm">No critical skills missing.</span>}
+                    </div>
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-3">Strong Skills Found</h4>
+                    <div className="flex flex-wrap gap-2">
+                      {analysisResult.strongSkills && analysisResult.strongSkills.length > 0 ? analysisResult.strongSkills.map((skill: string, i: number) => (
+                        <span key={i} className="px-3 py-1 bg-green-50 text-green-700 border border-green-200 rounded-lg text-sm">{skill}</span>
+                      )) : <span className="text-slate-500 text-sm">None explicitly highlighted.</span>}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Rewrites */}
+              <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden lg:col-span-2">
+                <div className="bg-purple-50 border-b border-purple-100 p-4 flex items-center gap-3">
+                  <Zap className="text-purple-600" />
+                  <h3 className="font-bold text-purple-900">AI Rewrite Suggestions</h3>
+                </div>
+                <div className="p-6 space-y-4">
+                  {analysisResult.rewriteSuggestions && analysisResult.rewriteSuggestions.length > 0 ? (
+                    analysisResult.rewriteSuggestions.map((suggestion: string, i: number) => (
+                      <div key={i} className="p-4 bg-slate-50 rounded-xl border border-slate-200 flex items-start gap-4">
+                        <div className="bg-purple-100 text-purple-700 w-8 h-8 rounded-full flex items-center justify-center font-bold shrink-0">{i+1}</div>
+                        <p className="text-slate-700 leading-relaxed">{suggestion}</p>
+                      </div>
+                    ))
+                  ) : (
+                    <p className="text-slate-500">Your phrasing is excellent, no major rewrites needed.</p>
+                  )}
+                </div>
+              </div>
+
+            </div>
+          </motion.div>
+        )}
+
+        {/* Interview Section (Matching New Aesthetics) */}
         {activeTab === 'interviews' && (
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="dashboard-card h-[600px] flex flex-col p-0 overflow-hidden">
-            <div className="bg-primary-600 text-white p-4 flex items-center gap-3">
-              <MessageSquare size={24} />
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="max-w-4xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-200 h-[700px] flex flex-col overflow-hidden">
+            <div className="bg-blue-600 text-white p-5 flex items-center gap-4">
+              <div className="bg-white/20 p-2 rounded-lg">
+                <MessageSquare size={24} />
+              </div>
               <div>
-                <h3 className="font-bold">AI Recruiter Simulation</h3>
-                <p className="text-primary-100 text-sm">Target Role: {targetRole}</p>
+                <h3 className="font-bold text-lg">AI Interview Simulator</h3>
+                <p className="text-blue-100 text-sm opacity-90">Target Role: {targetRole || 'General Applicant'}</p>
               </div>
             </div>
             
-            <div className="flex-1 p-6 overflow-y-auto bg-slate-50 flex flex-col gap-4">
+            <div className="flex-1 p-6 overflow-y-auto bg-slate-50 flex flex-col gap-6">
               {chatLog.map((msg, idx) => (
                 <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                  <div className={`max-w-[80%] p-4 rounded-xl shadow-sm ${msg.role === 'user' ? 'bg-primary-600 text-white rounded-br-none' : 'bg-white border border-slate-200 text-slate-800 rounded-bl-none'}`}>
+                  {msg.role === 'ai' && (
+                    <div className="w-8 h-8 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center shrink-0 mr-3 mt-1 shadow-sm">
+                      <Zap size={16} />
+                    </div>
+                  )}
+                  <div className={`max-w-[80%] p-4 shadow-sm ${msg.role === 'user' ? 'bg-blue-600 text-white rounded-2xl rounded-tr-sm' : 'bg-white border border-slate-200 text-slate-700 rounded-2xl rounded-tl-sm leading-relaxed'}`}>
                     {msg.text}
                   </div>
                 </div>
               ))}
             </div>
 
-            <div className="p-4 bg-white border-t border-slate-200 flex gap-2">
+            <div className="p-4 bg-white border-t border-slate-200 flex gap-3">
               <input 
                 type="text" 
                 value={chatInput}
                 onChange={(e) => setChatInput(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
-                placeholder="Type your answer here..."
-                className="flex-1 px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary-500 outline-none"
+                placeholder="Type your response to the recruiter..."
+                className="flex-1 px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all"
               />
-              <button onClick={handleSendMessage} className="bg-primary-600 text-white p-3 rounded-lg hover:bg-primary-700 transition-colors">
-                <Send size={24} />
+              <button onClick={handleSendMessage} className="bg-blue-600 text-white p-3.5 rounded-xl hover:bg-blue-700 transition-colors shadow-md shadow-blue-500/20">
+                <Send size={20} />
               </button>
             </div>
           </motion.div>
         )}
+
       </main>
     </div>
   );
