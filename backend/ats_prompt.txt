@@ -1,0 +1,1 @@
+Act as an ATS. Role: 'java developer'. Output RAW JSON ONLY. Fields: 'atsScore' (0-100), 'rewriteSuggestions' (max 5 strings). Resume: [RESUME TEXT (approx 4500-5800 chars)]

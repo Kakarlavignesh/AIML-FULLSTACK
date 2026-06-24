@@ -34,4 +34,13 @@
   .text-primary { color: var(--color-primary-600); }
   .border-primary { border-color: var(--color-primary-600); }
   .hover-bg-primary-dark:hover { background-color: var(--color-primary-700); }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
 }
+
