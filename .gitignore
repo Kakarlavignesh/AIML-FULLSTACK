@@ -1,5 +1,16 @@
 node_modules/
-.env
 uploads/
 dist/
 .netlify/
+target/
+.idea/
+.vscode/
+*.log
+.env
+.env.*
+
+# Secure API keys - NEVER commit these
+**/application-local.properties
+frontend/.env
+frontend/.env.local
+frontend/.env.production
